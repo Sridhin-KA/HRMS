@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Add Employee - HR Panel</title>
+
+<!-- Bootstrap & Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #eef2f7 0%, #d9e2ef 100%);
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* Sidebar - Premium Dark */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 100%;
+    background: linear-gradient(180deg, #1a2634 0%, #0f1722 100%);
+    color: #fff;
+    padding: 28px 20px;
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1050;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.08);
+}
+
+.sidebar .brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #3b82f6;
+    letter-spacing: -0.3px;
+    border-bottom: 2px solid rgba(59,130,246,0.3);
+    padding-bottom: 15px;
+}
+
+.sidebar .brand i {
+    font-size: 1.8rem;
+}
+
+.sidebar .nav-links a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.sidebar .nav-links a i {
+    font-size: 1.25rem;
+}
+
+.sidebar .nav-links a:hover,
+.sidebar .nav-links a.active {
+    background: linear-gradient(95deg, #2563eb, #3b82f6);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(37,99,235,0.3);
+    transform: translateX(4px);
+}
+
+.sidebar .logout-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: #dc2626;
+    color: #fff;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+}
+
+.sidebar .logout-btn:hover {
+    background: #b91c1c;
+    transform: scale(1.02);
+}
+
+/* Sidebar toggle for mobile */
+.toggle-menu {
+    font-size: 1.8rem;
+    cursor: pointer;
+    display: none;
+    color: #1e293b;
+    background: white;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Main content */
+.main-content {
+    margin-left: 260px;
+    padding: 30px 35px;
+    transition: 0.3s;
+    min-height: 100vh;
+}
+
+/* Top header */
+.top-header {
+    background-color: #fff;
+    padding: 18px 28px;
+    border-radius: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+    margin-bottom: 28px;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.top-header h4 {
+    font-weight: 600;
+    margin: 0;
+    background: linear-gradient(135deg, #1e293b, #2d3a4b);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* Form Card */
+.form-card {
+    background-color: #fff;
+    border-radius: 28px;
+    padding: 36px 40px;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.12);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 28px;
+}
+
+.form-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+/* Input group styles */
+.input-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: #334155;
+    letter-spacing: 0.3px;
+}
+
+.input-group input,
+.input-group textarea,
+.input-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    background: #fafcff;
+    outline: none;
+    font-size: 0.95rem;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.input-group textarea {
+    min-height: 85px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+    background: #fff;
+}
+
+/* ========== FIXED PASSWORD FIELD - NO OVERLAP ========== */
+.password-field-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-field-wrapper input {
+    width: 100%;
+    padding: 12px 48px 12px 14px;   /* extra right padding for eye button */
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    background: #fafcff;
+    font-size: 0.95rem;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+.password-field-wrapper input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+}
+
+.eye-icon-btn {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.25rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    transition: color 0.2s;
+    z-index: 2;
+    backdrop-filter: blur(2px);
+    width: 32px;
+    height: 32px;
+    border-radius: 40px;
+}
+
+.eye-icon-btn:hover {
+    color: #2563eb;
+    background: rgba(37,99,235,0.05);
+}
+
+.note {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: #5b6e8c;
+    font-weight: 500;
+}
+
+/* Validation messages */
+.validation-msg {
+    font-size: 0.7rem;
+    margin-top: 6px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.valid {
+    color: #10b981;
+}
+.invalid {
+    color: #ef4444;
+}
+
+/* Strength meter */
+.strength-meter {
+    margin-top: 8px;
+}
+.progress {
+    height: 6px;
+    border-radius: 10px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+}
+
+/* Button */
+.btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(95deg, #2563eb, #3b82f6);
+    color: #fff;
+    border: none;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 28px;
+    transition: all 0.25s;
+    box-shadow: 0 6px 14px rgba(37,99,235,0.25);
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px rgba(37,99,235,0.35);
+    filter: brightness(1.02);
+}
+
+.go-back {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #4b5563;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.go-back:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+/* Alert styling */
+.alert {
+    border-radius: 60px;
+    font-size: 0.85rem;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+}
+
+/* Responsive */
+@media(max-width: 992px) {
+    .sidebar {
+        left: -280px;
+    }
+    .toggle-menu {
+        display: flex;
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 1060;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .sidebar.show {
+        left: 0;
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 20px 18px;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+    .form-card {
+        padding: 24px 22px;
+    }
+}
+
+@media(max-width: 576px){
+    .form-card {
+        padding: 20px 16px;
+    }
+    .password-field-wrapper input {
+        padding: 11px 44px 11px 12px;
+    }
+    .eye-icon-btn {
+        right: 10px;
+        width: 28px;
+        height: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Mobile toggle button -->
+<button class="toggle-menu" id="mobileMenuToggle">
+    <i class="ri-menu-line"></i>
+</button>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <i class="ri-building-4-line"></i>
+        <span>HR Panel</span>
+    </div>
+
+    <nav class="nav-links">
+        <a href="{% url 'HR_page' %}"><i class="ri-dashboard-line"></i> Dashboard</a>
+        <a href="{% url 'employee_register' %}" class="active"><i class="ri-user-add-line"></i> Add Employee</a>
+        <a href="{% url 'employee_list' %}"><i class="ri-team-line"></i> Employee List</a>
+        <a href="{% url 'employee_attendance_list' %}"><i class="ri-time-line"></i> Attendance List</a>
+       
+        <form action="{% url 'logout' %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn"><i class="ri-logout-box-r-line"></i> Logout</button>
+        </form>
+    </nav>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="form-card">
+        <h2 class="text-center mb-3" style="font-weight: 700; color: #0f172a;">➕ Add New Employee</h2>
+        <p class="text-center text-muted mb-4" style="font-size: 0.9rem;">Enter employee details to create account</p>
+
+        {% if messages %}
+            {% for m in messages %}
+                <div class="alert alert-{{ m.tags }} alert-dismissible fade show" role="alert">
+                    {{ m }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" id="employeeForm" novalidate>
+            {% csrf_token %}
+            <div class="form-grid">
+                <!-- Employee Name -->
+                <div class="input-group">
+                    <label><i class="ri-user-line"></i> Employee Name</label>
+                    <input type="text" name="emp_name" placeholder="Full name" required>
+                </div>
+
+                <!-- Email -->
+                <div class="input-group">
+                    <label><i class="ri-mail-line"></i> Email Address</label>
+                    <input type="email" name="emp_email" id="empEmail" placeholder="employee@company.com" required>
+                    <div id="emailValidationMsg" class="validation-msg"></div>
+                </div>
+
+                <!-- Phone -->
+                <div class="input-group">
+                    <label><i class="ri-phone-line"></i> Phone Number</label>
+                    <input type="text" name="emp_phone" id="empPhone" maxlength="10" placeholder="10-digit mobile" required>
+                    <div id="phoneValidationMsg" class="validation-msg"></div>
+                </div>
+
+                <!-- Position -->
+                <div class="input-group">
+                    <label><i class="ri-briefcase-line"></i> Position / Role</label>
+                    <input type="text" name="emp_position" placeholder="e.g., Senior Developer" required>
+                </div>
+
+                <!-- Work Start Time -->
+                <div class="input-group">
+                    <label><i class="ri-sun-line"></i> Work Start Time</label>
+                    <input type="time" name="work_start_time" required>
+                </div>
+
+                <!-- Work End Time -->
+                <div class="input-group">
+                    <label><i class="ri-moon-line"></i> Work End Time</label>
+                    <input type="time" name="work_end_time" required>
+                </div>
+                
+                <!-- Basic Salary -->
+                <div class="input-group">
+                    <label><i class="ri-money-rupee-circle-line"></i> Basic Salary (₹)</label>
+                    <input type="number" name="basic_salary" min="0" step="0.01" placeholder="e.g. 30000" required>
+                </div>
+
+                <!-- HRA -->
+                <div class="input-group">
+                    <label><i class="ri-home-office-line"></i> HRA (₹)</label>
+                    <input type="number" name="hra" min="0" step="0.01" placeholder="e.g. 8000">
+                </div>
+
+                <!-- Allowances -->
+                <div class="input-group">
+                    <label><i class="ri-gift-line"></i> Allowances (₹)</label>
+                    <input type="number" name="allowances" min="0" step="0.01" placeholder="e.g. 3000">
+                </div>
+
+                <!-- Deductions -->
+                <div class="input-group">
+                    <label><i class="ri-takeaway-line"></i> Deductions (₹)</label>
+                    <input type="number" name="deductions" min="0" step="0.01" placeholder="e.g. 1200">
+                </div>
+
+                <!-- Address Full Width -->
+                <div class="input-group full-width">
+                    <label><i class="ri-map-pin-line"></i> Address</label>
+                    <textarea name="emp_address" placeholder="Full residential address" required></textarea>
+                </div>
+
+                <!-- PASSWORD FIELD - FIXED EYE BUTTON (no overlap) -->
+                <div class="input-group full-width">
+                    <label><i class="ri-lock-line"></i> Create Password</label>
+                    <div class="password-field-wrapper">
+                        <input type="password" name="emp_password" id="empPassword"
+                               placeholder="Min. 8 chars with uppercase, lowercase, number & symbol"
+                               required>
+                        <button type="button" class="eye-icon-btn" id="togglePasswordBtn" aria-label="Show/hide password">
+                            <i class="ri-eye-line"></i>
+                        </button>
+                    </div>
+                    <div id="passwordStrengthMsg" class="validation-msg"></div>
+                    <div class="strength-meter">
+                        <div class="progress">
+                            <div id="passwordStrengthBar" class="progress-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <small class="note">🔐 Must contain: uppercase, lowercase, number, special character (@#$%^&+=)</small>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit"><i class="ri-save-line"></i> Register Employee</button>
+        </form>
+
+        <a href="{% url 'HR_page' %}" class="go-back"><i class="ri-arrow-left-line"></i> Back to Dashboard</a>
+    </div>
+</main>
+
+<script>
+// ========================
+// SIDEBAR TOGGLE (Mobile)
+// ========================
+const sidebar = document.getElementById("sidebar");
+const toggleBtn = document.getElementById("mobileMenuToggle");
+
+if (toggleBtn) {
+    toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sidebar.classList.toggle("show");
+    });
+}
+
+// Close sidebar when clicking outside on mobile
+document.addEventListener("click", (e) => {
+    if (window.innerWidth < 992 && sidebar && toggleBtn) {
+        if (!sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
+            sidebar.classList.remove("show");
+        }
+    }
+});
+
+// ========================
+// PASSWORD EYE TOGGLE - FIXED (clean button, no overlap)
+// ========================
+const passwordField = document.getElementById("empPassword");
+const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+
+if (passwordField && togglePasswordBtn) {
+    togglePasswordBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+        passwordField.setAttribute("type", type);
+        // Toggle icon
+        const icon = this.querySelector("i");
+        if (icon) {
+            if (type === "text") {
+                icon.classList.remove("ri-eye-line");
+                icon.classList.add("ri-eye-off-line");
+            } else {
+                icon.classList.remove("ri-eye-off-line");
+                icon.classList.add("ri-eye-line");
+            }
+        }
+    });
+}
+
+// ========================
+// EMAIL LIVE VALIDATION
+// ========================
+const emailInput = document.getElementById("empEmail");
+const emailMsgDiv = document.getElementById("emailValidationMsg");
+
+if (emailInput && emailMsgDiv) {
+    emailInput.addEventListener("input", function() {
+        const email = this.value.trim();
+        if (!email) {
+            emailMsgDiv.textContent = "";
+            emailMsgDiv.className = "validation-msg";
+            return;
+        }
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+        const isValid = emailPattern.test(email);
+        emailMsgDiv.textContent = isValid ? "✓ Valid email address" : "✗ Enter a valid email (name@domain.com)";
+        emailMsgDiv.className = "validation-msg " + (isValid ? "valid" : "invalid");
+    });
+}
+
+// ========================
+// PHONE LIVE VALIDATION (10 digits only)
+// ========================
+const phoneInput = document.getElementById("empPhone");
+const phoneMsgDiv = document.getElementById("phoneValidationMsg");
+
+if (phoneInput && phoneMsgDiv) {
+    phoneInput.addEventListener("input", function() {
+        let digits = this.value.replace(/\D/g, "");
+        if (digits.length > 10) digits = digits.slice(0, 10);
+        this.value = digits;
+        
+        if (digits.length === 0) {
+            phoneMsgDiv.textContent = "";
+            phoneMsgDiv.className = "validation-msg";
+            return;
+        }
+        
+        const isValid = digits.length === 10;
+        phoneMsgDiv.textContent = isValid ? "✓ Valid 10-digit number" : `✗ Need exactly 10 digits (${digits.length}/10)`;
+        phoneMsgDiv.className = "validation-msg " + (isValid ? "valid" : "invalid");
+    });
+}
+
+// ========================
+// PASSWORD STRENGTH METER + VALIDATION (secure)
+// ========================
+const passInput = document.getElementById("empPassword");
+const strengthMsg = document.getElementById("passwordStrengthMsg");
+const strengthBar = document.getElementById("passwordStrengthBar");
+
+function evaluatePasswordStrength(password) {
+    let score = 0;
+    if (!password) return { score: 0, text: "", colorClass: "", width: 0 };
+    
+    if (password.length >= 8) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[@#$%^&+=]/.test(password)) score++;
+    
+    let text = "";
+    let colorClass = "";
+    if (score <= 1) {
+        text = "❌ Very Weak - add uppercase, number & symbol";
+        colorClass = "bg-danger";
+    } else if (score === 2) {
+        text = "⚠️ Weak - include more variety";
+        colorClass = "bg-warning";
+    } else if (score === 3) {
+        text = "🟡 Medium - add numbers or symbols";
+        colorClass = "bg-info";
+    } else if (score === 4) {
+        text = "🟢 Strong password!";
+        colorClass = "bg-success";
+    } else {
+        text = "💪 Excellent! Very Secure";
+        colorClass = "bg-success";
+    }
+    
+    let widthPercent = Math.min(100, score * 20);
+    return { score, text, colorClass, width: widthPercent };
+}
+
+if (passInput && strengthMsg && strengthBar) {
+    passInput.addEventListener("input", function() {
+        const pwd = this.value;
+        if (!pwd.trim()) {
+            strengthMsg.textContent = "";
+            strengthBar.style.width = "0%";
+            strengthBar.className = "progress-bar";
+            return;
+        }
+        
+        const result = evaluatePasswordStrength(pwd);
+        strengthMsg.textContent = result.text;
+        strengthMsg.className = "validation-msg " + (result.score >= 4 ? "valid" : "invalid");
+        strengthBar.style.width = result.width + "%";
+        strengthBar.className = "progress-bar " + result.colorClass;
+    });
+}
+
+// ========================
+// FORM SUBMIT VALIDATION (final check)
+// ========================
+const form = document.getElementById("employeeForm");
+if (form) {
+    form.addEventListener("submit", function(e) {
+        let isValid = true;
+        
+        // Validate email again before submit
+        const emailVal = emailInput ? emailInput.value.trim() : "";
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+        if (emailVal && !emailPattern.test(emailVal)) {
+            if (emailMsgDiv) {
+                emailMsgDiv.textContent = "✗ Please provide a valid company email";
+                emailMsgDiv.className = "validation-msg invalid";
+            }
+            isValid = false;
+        }
+        
+        // Validate phone
+        const phoneVal = phoneInput ? phoneInput.value.trim() : "";
+        const phonePattern = /^[0-9]{10}$/;
+        if (!phonePattern.test(phoneVal)) {
+            if (phoneMsgDiv) {
+                phoneMsgDiv.textContent = "✗ Phone number must be exactly 10 digits";
+                phoneMsgDiv.className = "validation-msg invalid";
+            }
+            isValid = false;
+        }
+        
+        // Validate password strength (optional, but recommended)
+        const passVal = passInput ? passInput.value : "";
+        const passScore = evaluatePasswordStrength(passVal).score;
+        if (passVal.length > 0 && passScore < 3) {
+            if (confirm("⚠️ Password strength is low. Continue anyway?")) {
+                // allow submission if user confirms
+            } else {
+                isValid = false;
+            }
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    });
+}
+
+// Bootstrap tooltips / alert close (optional)
+document.querySelectorAll('.alert .btn-close').forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.closest('.alert')?.remove();
+    });
+});
+</script>
+
+<!-- Bootstrap JS for alert close & optional features -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

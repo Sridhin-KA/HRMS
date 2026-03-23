@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HR Registration | Secure Company Onboarding</title>
+
+<!-- Fonts & Bootstrap -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #0d6efd;
+    --primary-dark: #0b5ed7;
+    --secondary: #6f42c1;
+    --gradient: linear-gradient(135deg, #0d6efd, #6f42c1);
+    --input-bg: rgba(255,255,255,0.95);
+    --glass-bg: rgba(255,255,255,0.88);
+    --shadow-sm: 0 8px 32px rgba(0, 0, 0, 0.1);
+    --radius-lg: 28px;
+    --radius-md: 18px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(145deg, #0a2b6e 0%, #1e4a9b 40%, #6ea8fe 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    position: relative;
+}
+
+/* subtle animated background effect */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.08) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+/* FORM CONTAINER - premium glassmorphism */
+.form-container {
+    width: 100%;
+    max-width: 920px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm), 0 20px 40px -12px rgba(0,0,0,0.25);
+    padding: 42px 44px;
+    transition: all 0.25s ease;
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+/* Title with gradient and subtle icon */
+h2 {
+    text-align: center;
+    font-weight: 700;
+    font-size: 2.1rem;
+    background: var(--gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+h2::before {
+    content: "🏢";
+    font-size: 2rem;
+    background: none;
+    -webkit-background-clip: unset;
+    color: #0d6efd;
+}
+
+/* Grid Layout - modern spacing */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 32px;
+    margin-top: 18px;
+}
+
+/* label style */
+label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #1e2a47;
+    display: block;
+}
+
+/* inputs, textarea, select base */
+input, textarea, select {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    background: var(--input-bg);
+    border-radius: 16px;
+    font-size: 0.95rem;
+    font-family: "Poppins", sans-serif;
+    transition: 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05), inset 0 0 0 1px #e2e8f0;
+}
+
+input:focus, textarea:focus, select:focus {
+    box-shadow: 0 0 0 3px rgba(13,110,253,0.25), inset 0 0 0 2px var(--primary);
+    outline: none;
+    background: #ffffff;
+}
+
+/* password wrapper - FIXED: no overlap, proper flex layout */
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-wrapper input {
+    flex: 1;
+    padding-right: 48px;      /* enough space for the eye button */
+    box-sizing: border-box;
+}
+
+.eye-btn {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4a5568;
+    transition: color 0.2s;
+    z-index: 2;
+    backdrop-filter: blur(2px);
+}
+
+.eye-btn:hover {
+    color: var(--primary);
+}
+
+/* strength bar container - refined */
+.strength-container {
+    margin-top: 8px;
+}
+.progress {
+    height: 6px;
+    border-radius: 12px;
+    background-color: #e9ecef;
+    overflow: hidden;
+    margin-top: 6px;
+}
+.progress-bar {
+    transition: width 0.2s ease;
+}
+
+/* validation messages */
+.validation-msg {
+    font-size: 11px;
+    margin-top: 6px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.valid { color: #198754; }
+.invalid { color: #dc3545; }
+
+/* file input custom look */
+input[type="file"] {
+    padding: 10px 12px;
+    background: #f8fafc;
+    font-size: 0.85rem;
+}
+input[type="file"]::file-selector-button {
+    border-radius: 30px;
+    border: none;
+    background: var(--gradient);
+    color: white;
+    padding: 6px 16px;
+    margin-right: 12px;
+    font-weight: 500;
+}
+
+/* register button - premium */
+.btn-register {
+    grid-column: 1 / -1;
+    padding: 14px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    border-radius: 40px;
+    background: var(--gradient);
+    color: #fff;
+    border: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 6px 14px rgba(13,110,253,0.3);
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+}
+.btn-register:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px rgba(13,110,253,0.4);
+    filter: brightness(1.02);
+}
+.btn-register:active {
+    transform: translateY(1px);
+}
+
+/* back link */
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 24px;
+    font-weight: 500;
+    color: #1e3a8a;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+.back-link:hover {
+    text-decoration: underline;
+    color: #0d6efd;
+}
+
+/* alert messages styling */
+.alert-box {
+    margin-bottom: 20px;
+}
+.alert-box p {
+    background: rgba(255,255,240,0.9);
+    padding: 10px;
+    border-radius: 60px;
+    font-size: 0.85rem;
+    text-align: center;
+    font-weight: 500;
+}
+.errorlist, .error {
+    color: #dc3545;
+}
+
+/* fix for address full width */
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* MOBILE RESPONSIVE - eye button still perfect */
+@media (max-width: 780px) {
+    body {
+        padding: 16px;
+        align-items: flex-start;
+    }
+    .form-container {
+        padding: 28px 20px;
+        border-radius: 28px;
+        margin: 16px 0;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    h2 {
+        font-size: 1.7rem;
+    }
+    h2::before {
+        font-size: 1.7rem;
+    }
+    input, textarea, select {
+        padding: 12px 14px;
+        font-size: 0.9rem;
+    }
+    .password-wrapper input {
+        padding-right: 48px;
+    }
+    .eye-btn {
+        right: 12px;
+        font-size: 1.25rem;
+    }
+    .btn-register {
+        padding: 14px;
+        font-size: 1rem;
+    }
+}
+
+/* extra small devices */
+@media (max-width: 480px) {
+    .form-container {
+        padding: 20px 16px;
+    }
+    .password-wrapper input {
+        padding-right: 44px;
+    }
+    .eye-btn {
+        right: 10px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Register Your Company</h2>
+
+    <!-- Django Messages (stylized) -->
+    {% if messages %}
+        <div class="alert-box">
+            {% for message in messages %}
+                <p class="text-center alert alert-{{ message.tags|default:'info' }} mb-2">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="form-grid" novalidate>
+        {% csrf_token %}
+
+        <!-- Company Name -->
+        <div>
+            <label>🏢 Company Name</label>
+            <input type="text" name="company_name" placeholder="e.g., TechVision Pvt Ltd" required>
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label>📧 Email Address</label>
+            <input type="email" id="email" name="company_email" placeholder="contact@company.com" required>
+            <p id="emailMsg" class="validation-msg"></p>
+        </div>
+
+        <!-- Phone -->
+        <div>
+            <label>📞 Phone Number</label>
+            <input type="text" id="phone" name="company_phone" maxlength="10" placeholder="10-digit mobile number" required>
+            <p id="phoneMsg" class="validation-msg"></p>
+        </div>
+
+        <!-- Upload Document (PDF) -->
+        <div>
+            <label>📄 Registration Certificate (PDF)</label>
+            <input type="file" name="company_document" accept="application/pdf" required>
+        </div>
+
+        <!-- Address - Full width -->
+        <div class="full-width">
+            <label>📍 Registered Address</label>
+            <textarea name="company_address" rows="3" placeholder="Full company address with city, state, PIN" required></textarea>
+        </div>
+
+        <!-- PASSWORD FIELD - FIXED OVERLAP (eye button separate, no overlapping) -->
+        <div>
+            <label>🔐 Create Password</label>
+            <div class="password-wrapper">
+                <input type="password" name="company_password" id="hr-password" placeholder="Minimum 8 characters" autocomplete="new-password" required>
+                <button type="button" class="eye-btn" id="togglePasswordBtn" aria-label="Show/Hide Password">👁️</button>
+            </div>
+            <p id="passwordMsg" class="validation-msg"></p>
+            <div class="strength-container">
+                <div class="progress">
+                    <div id="strengthBar" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-register">✨ Register Company →</button>
+    </form>
+
+    <a href="{% url 'index' %}" class="back-link">← Back to Home</a>
+</div>
+
+<!-- Enhanced JavaScript: Validation, Password Strength + Eye Toggle without overlapping -->
+<script>
+    (function() {
+        // ----- EYE TOGGLE (clean, no overlap) -----
+        const passwordField = document.getElementById('hr-password');
+        const toggleBtn = document.getElementById('togglePasswordBtn');
+        
+        if (toggleBtn && passwordField) {
+            toggleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordField.setAttribute('type', type);
+                // optional: change emoji for better feedback
+                this.textContent = type === 'password' ? '👁️' : '🙈';
+            });
+        }
+
+        // ----- EMAIL VALIDATION (live) -----
+        const emailInput = document.getElementById("email");
+        const emailMsg = document.getElementById("emailMsg");
+        if (emailInput && emailMsg) {
+            emailInput.addEventListener("input", function() {
+                const value = this.value.trim();
+                if (!value) {
+                    emailMsg.textContent = "";
+                    return;
+                }
+                const pattern = /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+                const isValid = pattern.test(value);
+                emailMsg.textContent = isValid ? "✔ Valid email format" : "✘ Enter a valid email (e.g., name@domain.com)";
+                emailMsg.className = "validation-msg " + (isValid ? "valid" : "invalid");
+            });
+        }
+
+        // ----- PHONE VALIDATION (exactly 10 digits) -----
+        const phoneInput = document.getElementById("phone");
+        const phoneMsg = document.getElementById("phoneMsg");
+        if (phoneInput && phoneMsg) {
+            phoneInput.addEventListener("input", function() {
+                let raw = this.value.replace(/\D/g, '');  // strip non-digits
+                if (raw.length > 10) raw = raw.slice(0, 10);
+                this.value = raw;   // enforce digits only
+                const isValid = raw.length === 10;
+                if (raw.length === 0) {
+                    phoneMsg.textContent = "";
+                } else {
+                    phoneMsg.textContent = isValid ? "✔ Valid 10-digit number" : `✘ Needs 10 digits (${raw.length}/10)`;
+                    phoneMsg.className = "validation-msg " + (isValid ? "valid" : "invalid");
+                }
+            });
+        }
+
+        // ----- PASSWORD STRENGTH METER (secure) -----
+        const passInput = document.getElementById("hr-password");
+        const passMsg = document.getElementById("passwordMsg");
+        const strengthBar = document.getElementById("strengthBar");
+        
+        function evaluateStrength(password) {
+            let score = 0;
+            if (!password) return { score: 0, text: "", color: "" };
+            if (password.length >= 8) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[a-z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+            
+            let text = "", colorClass = "";
+            if (score <= 2) {
+                text = "⚠️ Weak password - use 8+ chars, mix cases, numbers, symbols";
+                colorClass = "bg-danger";
+            } else if (score <= 3) {
+                text = "🟡 Medium strength - add numbers or special characters";
+                colorClass = "bg-warning";
+            } else {
+                text = "✅ Strong password!";
+                colorClass = "bg-success";
+            }
+            // limit max width to 100% (score*20 max 100)
+            let widthPercent = Math.min(100, score * 20);
+            return { score, text, colorClass, width: widthPercent };
+        }
+        
+        if (passInput && strengthBar && passMsg) {
+            passInput.addEventListener("input", function() {
+                const pwd = this.value;
+                if (!pwd.trim()) {
+                    strengthBar.style.width = "0%";
+                    passMsg.textContent = "";
+                    strengthBar.className = "progress-bar";
+                    return;
+                }
+                const result = evaluateStrength(pwd);
+                strengthBar.style.width = result.width + "%";
+                strengthBar.className = "progress-bar " + result.colorClass;
+                passMsg.textContent = result.text;
+                passMsg.className = "validation-msg " + (result.score >= 4 ? "valid" : "invalid");
+            });
+        }
+
+        // optional: additional validation for file input (basic)
+        const fileInput = document.querySelector('input[name="company_document"]');
+        if (fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                const file = this.files[0];
+                if (file && file.type !== 'application/pdf') {
+                    alert('Only PDF files are allowed for registration certificate.');
+                    this.value = '';
+                } else if (file && file.size > 10 * 1024 * 1024) {
+                    alert('File size should be less than 10MB.');
+                    this.value = '';
+                }
+            });
+        }
+
+        // form submit guard - final client-side hint for phone and email before submission (optional)
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                let isValid = true;
+                // check phone
+                const phoneVal = phoneInput ? phoneInput.value.trim() : '';
+                if (phoneInput && !/^[0-9]{10}$/.test(phoneVal)) {
+                    phoneMsg.textContent = "✘ Phone number must be exactly 10 digits";
+                    phoneMsg.className = "validation-msg invalid";
+                    isValid = false;
+                }
+                // check email
+                const emailVal = emailInput ? emailInput.value.trim() : '';
+                const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+                if (emailInput && !emailPattern.test(emailVal)) {
+                    emailMsg.textContent = "✘ Please provide a valid company email";
+                    emailMsg.className = "validation-msg invalid";
+                    isValid = false;
+                }
+                // password strength check (optional, not blocking but warning)
+                const pwdVal = passInput ? passInput.value : '';
+                if (pwdVal && pwdVal.length < 6) {
+                    passMsg.textContent = "⚠️ Password should be at least 6 characters for security";
+                    passMsg.className = "validation-msg invalid";
+                    isValid = false;
+                } else if (pwdVal && evaluateStrength(pwdVal).score <= 1) {
+                    if(confirm("Your password is very weak. Are you sure you want to continue?")) {
+                        // allow but still show warning
+                    } else {
+                        isValid = false;
+                    }
+                }
+                if (!isValid) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        }
+        
+        // Fix any existing Django message auto-fadeout or just style nicely
+        const alertMessages = document.querySelectorAll('.alert-box .alert');
+        if (alertMessages.length) {
+            setTimeout(() => {
+                alertMessages.forEach(alert => {
+                    alert.style.transition = 'opacity 0.5s';
+                    alert.style.opacity = '0';
+                    setTimeout(() => {
+                        if(alert.parentNode) alert.remove();
+                    }, 500);
+                });
+            }, 4000);
+        }
+    })();
+</script>
+
+<!-- Additional subtle improvement: ensure eye button never overlaps text on slow devices -->
+</body>
+</html>

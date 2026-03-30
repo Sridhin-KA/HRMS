@@ -331,28 +331,29 @@
 
 
     <!-- HEADER -->
-    <header class="header">
-        <div>
-            <h2>Welcome, {{ employee_name }}</h2>
-            <small>Have a productive day 👋</small>
-        </div>
+   <!-- Updated Employee Sidebar with Project Management -->
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="logo">HRM</div>
+        <h3>Employee Panel</h3>
+    </div>
 
-        <div class="profile-toggle">
-            {% if emp_profile %}
-            <img src="{{ emp_profile.url }}" class="ProfileIcon" id="profileIcon">
-            {% else %}
-            <img src="{% static 'images/profile.png' %}" class="ProfileIcon" id="profileIcon">
-            {% endif %}
+    <nav class="nav-links">
+        <a href="{% url 'employee_home' %}"><i class="ri-home-4-line"></i> Dashboard</a>
+        <a href="{% url 'attendance_mark' %}"><i class="ri-calendar-check-line"></i> Attendance</a>
+        <a href="{% url 'late_early_reports' %}"><i class="ri-time-line"></i> Late/Early Reports</a>
+        
+        <!-- NEW: My Projects Link -->
+        <a href="{% url 'employee_project_list' %}"><i class="ri-projector-line"></i> My Projects</a>
+        
+        <a href="{% url 'employee_payment_history' %}"><i class="ri-money-pound-circle-line"></i> Payment History</a>
+        <a href="{% url 'apply_leave' %}"><i class="ri-edit-line"></i> Apply Leave</a>
+        <a href="{% url 'leave_status' %}"><i class="ri-task-line"></i> Leave Status</a>
+        <a href="{% url 'reports_analytics' %}"><i class="ri-bar-chart-2-line"></i> Reports</a>
+    </nav>
 
-            <div class="ProfileMenu" id="profileMenu">
-                <a href="{% url 'employee_profile' emp_id=emp_id %}">👤 View Profile</a>
-                <a href="{% url 'logout' %}">🚪 Logout</a>
-            </div>
-        </div>
-    </header>
-
-
-
+    <div class="sidebar-footer">&copy; HRMatrix</div>
+</aside>
     <!-- MAIN CONTENT -->
     <main class="dashboard-container">
 

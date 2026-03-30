@@ -1,0 +1,688 @@
+<!-- templates/hr_project_list.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects - {{ hr.company_name }} | HRMS</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6fa;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        
+        .sidebar .brand {
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar .brand .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #3b82f6;
+        }
+        
+        .sidebar .brand h3 {
+            font-size: 1.2rem;
+            margin: 5px 0 0 0;
+            color: white;
+        }
+        
+        .sidebar .brand p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+        
+        .sidebar .nav-links {
+            padding: 0 15px;
+        }
+        
+        .sidebar .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-links a:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-links a.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .sidebar .nav-links a i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+        
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #64748b;
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 20px;
+        }
+        
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        .top-header {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .profile-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .profile-menu {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            min-width: 250px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .profile-menu.show {
+            display: block;
+        }
+        
+        .profile-menu a {
+            display: block;
+            padding: 10px 15px;
+            color: #334155;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        
+        .profile-menu a:hover {
+            background: #f1f5f9;
+        }
+        
+        /* Stat Cards */
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .stat-card-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .stat-card-info { background: linear-gradient(135deg, #06b6d4, #0891b2); color: white; }
+        .stat-card-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .stat-card-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        
+        /* Table Styles */
+        .table-custom {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .table-custom thead {
+            background: #f8fafc;
+        }
+        
+        .table-custom th {
+            font-weight: 600;
+            color: #1e293b;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .badge-pending { background: #f59e0b; color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; }
+        .badge-progress { background: #8b5cf6; color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; }
+        .badge-submitted { background: #3b82f6; color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; }
+        .badge-approved { background: #10b981; color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; }
+        .badge-rejected { background: #ef4444; color: white; padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; }
+        
+        /* Modal Styles */
+        .modal-content {
+            border-radius: 15px;
+        }
+        
+        .file-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                left: -260px;
+            }
+            .sidebar.show {
+                left: 0;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+        
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #3b82f6;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 10px;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            border: none;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .ri-spin {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="logo">HRM</div>
+        <h3>HR Panel</h3>
+        <p>{{ hr.company_name }}</p>
+    </div>
+
+    <nav class="nav-links">
+        <a href="{% url 'HR_page' %}">
+            <i class="ri-dashboard-line"></i> Dashboard
+        </a>
+        <a href="{% url 'employee_register' %}">
+            <i class="ri-user-add-line"></i> Add Employee
+        </a>
+        <a href="{% url 'employee_list' %}">
+            <i class="ri-team-line"></i> Employee List
+        </a>
+        <a href="{% url 'employee_attendance_list' %}">
+            <i class="ri-time-line"></i> Attendance
+        </a>
+        <a href="{% url 'hr_project_list' %}" class="active">
+            <i class="ri-projector-line"></i> Projects
+        </a>
+        <a href="{% url 'hr_leave_requests' %}">
+            <i class="ri-mail-line"></i> Leave Requests
+        </a>
+    </nav>
+
+    <form action="{% url 'logout' %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">
+            <i class="ri-logout-box-r-line"></i> Logout
+        </button>
+    </form>
+
+    <div class="sidebar-footer">
+        <i class="ri-building-line"></i> &copy; HRMatrix
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="d-flex align-items-center gap-3">
+            <div class="menu-toggle" onclick="toggleSidebar()">
+                <i class="ri-menu-line"></i>
+            </div>
+            <h3 class="mb-0">Project Management</h3>
+        </div>
+        <div class="position-relative">
+            {% if hr.company_document %}
+                <img src="{{ hr.company_document.url }}" class="profile-icon" onclick="toggleProfileMenu()">
+            {% else %}
+                <img src="https://via.placeholder.com/45" class="profile-icon" onclick="toggleProfileMenu()">
+            {% endif %}
+            <div class="profile-menu" id="profileMenu">
+                <div class="p-3 border-bottom">
+                    <strong>{{ hr.company_name }}</strong><br>
+                    <small class="text-muted">{{ hr.company_email }}</small>
+                </div>
+                <a href="{% url 'HR_profile' hr_id=hr.id %}">👤 Company Profile</a>
+                <a href="{% url 'logout' %}">🚪 Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-card-primary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 opacity-75">Total Projects</h6>
+                        <h2 class="mb-0">{{ total_projects }}</h2>
+                    </div>
+                    <i class="ri-folder-line fs-1"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 opacity-75">Pending</h6>
+                        <h2 class="mb-0">{{ pending_projects }}</h2>
+                    </div>
+                    <i class="ri-time-line fs-1"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 opacity-75">Submitted</h6>
+                        <h2 class="mb-0">{{ submitted_projects }}</h2>
+                    </div>
+                    <i class="ri-upload-line fs-1"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0 opacity-75">Approved</h6>
+                        <h2 class="mb-0">{{ approved_projects }}</h2>
+                    </div>
+                    <i class="ri-check-line fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Button -->
+    <div class="mb-3 text-end">
+        <a href="{% url 'hr_assign_project' %}" class="btn btn-primary">
+            <i class="ri-add-line"></i> Assign New Project
+        </a>
+    </div>
+
+    <!-- Projects Table -->
+    <div class="table-custom">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Project Title</th>
+                        <th>Employee</th>
+                        <th>Status</th>
+                        <th>Deadline</th>
+                        <th>Submitted On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            <strong>{{ project.title }}</strong><br>
+                            <small class="text-muted">{{ project.description|truncatechars:60 }}</small>
+                        </td>
+                        <td>{{ project.assigned_to.emp_name }}</td>
+                        <td>
+                            {% if project.status == 'pending' %}
+                                <span class="badge-pending">Pending</span>
+                            {% elif project.status == 'in_progress' %}
+                                <span class="badge-progress">In Progress</span>
+                            {% elif project.status == 'submitted' %}
+                                <span class="badge-submitted">Submitted</span>
+                            {% elif project.status == 'approved' %}
+                                <span class="badge-approved">Approved</span>
+                            {% elif project.status == 'rejected' %}
+                                <span class="badge-rejected">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>{% if project.deadline %}{{ project.deadline|date:"d M Y" }}{% else %}—{% endif %}</td>
+                        <td>{% if project.submitted_at %}{{ project.submitted_at|date:"d M Y" }}{% else %}—{% endif %}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewProject({{ project.id }})">
+                                <i class="ri-eye-line"></i> View
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="ri-folder-open-line fs-1 text-muted"></i>
+                            <p class="mt-2">No projects assigned yet</p>
+                            <a href="{% url 'hr_assign_project' %}" class="btn btn-sm btn-primary">Assign First Project</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Project Modal -->
+<div class="modal fade" id="projectModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="ri-projector-line"></i> Project Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalContent">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading project details...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Sidebar toggle for mobile
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('show');
+    }
+    
+    // Profile menu toggle
+    function toggleProfileMenu() {
+        document.getElementById('profileMenu').classList.toggle('show');
+    }
+    
+    // View project details
+    function viewProject(projectId) {
+        const modalContent = document.getElementById('modalContent');
+        modalContent.innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Loading project details...</p>
+            </div>
+        `;
+        
+        fetch(`/hr/projects/${projectId}/detail/`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                let modalContentHtml = `
+                    <div class="mb-3">
+                        <h4>${escapeHtml(data.title)}</h4>
+                        <hr>
+                        
+                        <div class="row mb-2">
+                            <div class="col-md-3 fw-bold">Description:</div>
+                            <div class="col-md-9">${escapeHtml(data.description).replace(/\n/g, '<br>')}</div>
+                        </div>
+                        
+                        <div class="row mb-2">
+                            <div class="col-md-3 fw-bold">Employee:</div>
+                            <div class="col-md-9">${escapeHtml(data.employee_name)}</div>
+                        </div>
+                        
+                        <div class="row mb-2">
+                            <div class="col-md-3 fw-bold">Status:</div>
+                            <div class="col-md-9">
+                                <span class="badge ${data.status_badge}">${data.status_display}</span>
+                            </div>
+                        </div>
+                `;
+                
+                if (data.deadline) {
+                    modalContentHtml += `
+                        <div class="row mb-2">
+                            <div class="col-md-3 fw-bold">Deadline:</div>
+                            <div class="col-md-9">${data.deadline}</div>
+                        </div>
+                    `;
+                }
+                
+                if (data.submitted_at) {
+                    modalContentHtml += `
+                        <div class="row mb-2">
+                            <div class="col-md-3 fw-bold">Submitted:</div>
+                            <div class="col-md-9">${data.submitted_at}</div>
+                        </div>
+                    `;
+                }
+                
+                if (data.submission_notes) {
+                    modalContentHtml += `
+                        <div class="row mb-2">
+                            <div class="col-md-3 fw-bold">Submission Notes:</div>
+                            <div class="col-md-9">${escapeHtml(data.submission_notes)}</div>
+                        </div>
+                    `;
+                }
+                
+                modalContentHtml += `</div>`;
+                
+                // Add file download section if file exists
+                if (data.file_url) {
+                    modalContentHtml += `
+                        <div class="file-card">
+                            <h6><i class="ri-file-line"></i> Submitted File</h6>
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <i class="ri-file-text-line"></i> ${escapeHtml(data.file_name || 'File')}
+                                    ${data.file_size ? `<br><small class="text-muted">Size: ${data.file_size}</small>` : ''}
+                                </div>
+                                <a href="${data.file_url}" target="_blank" class="btn btn-success">
+                                    <i class="ri-download-line"></i> Download File
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                } else if (data.status === 'submitted') {
+                    modalContentHtml += `
+                        <div class="alert alert-warning mt-3">
+                            <i class="ri-error-warning-line"></i> 
+                            <strong>Note:</strong> File has been submitted but may still be processing. Please refresh in a moment.
+                        </div>
+                    `;
+                }
+                
+                // Status update form
+                modalContentHtml += `
+                    <hr>
+                    <div class="mt-3">
+                        <label class="form-label fw-bold">Update Project Status</label>
+                        <form method="POST" action="/hr/projects/${projectId}/update-status/" onsubmit="return confirm('Are you sure you want to update the status?');">
+                            <div class="row g-2">
+                                <div class="col-md-8">
+                                    <select name="status" class="form-select">
+                                        <option value="pending" ${data.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                        <option value="in_progress" ${data.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                                        <option value="approved" ${data.status === 'approved' ? 'selected' : ''}>Approved</option>
+                                        <option value="rejected" ${data.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="ri-save-line"></i> Update
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                
+                modalContent.innerHTML = modalContentHtml;
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('projectModal'));
+                modal.show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                modalContent.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="ri-error-warning-line"></i> 
+                        <strong>Error loading project details:</strong><br>
+                        ${error.message}
+                        <br><br>
+                        <button class="btn btn-secondary" onclick="location.reload()">Refresh Page</button>
+                    </div>
+                `;
+            });
+    }
+    
+    // Helper function to escape HTML
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Close profile menu when clicking outside
+    document.addEventListener('click', function(event) {
+        const profileMenu = document.getElementById('profileMenu');
+        const profileIcon = document.querySelector('.profile-icon');
+        if (profileMenu && !profileMenu.contains(event.target) && !profileIcon?.contains(event.target)) {
+            profileMenu.classList.remove('show');
+        }
+    });
+    
+    // Close sidebar on mobile when clicking outside
+    document.addEventListener('click', function(event) {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.querySelector('.menu-toggle');
+        if (window.innerWidth < 768 && sidebar && toggleBtn && 
+            !sidebar.contains(event.target) && !toggleBtn.contains(event.target)) {
+            sidebar.classList.remove('show');
+        }
+    });
+</script>
+</body>
+</html>

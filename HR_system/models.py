@@ -581,3 +581,60 @@ class PaymentHistory(models.Model):
         return f"{self.employee.emp_name} — {self.amount} ({self.month} {self.year})"
 
     
+
+class Project(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('in_progress', 'In Progress'),
+        ('submitted', 'Submitted'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+    
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    assigned_to = models.ForeignKey('Employee', on_delete=models.CASCADE, related_name='assigned_projects')
+    assigned_by = models.ForeignKey('HRRegister', on_delete=models.CASCADE, related_name='assigned_projects')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    
+    # File storage fields for Backblaze
+    project_file = models.FileField(
+        upload_to='projects/%Y/%m/%d/',  # Organize by date
+        null=True,
+        blank=True
+    )
+    file_name = models.CharField(max_length=255, null=True, blank=True)
+    file_size = models.IntegerField(null=True, blank=True)  # Size in bytes
+    file_type = models.CharField(max_length=100, null=True, blank=True)
+    
+    submission_notes = models.TextField(null=True, blank=True)
+    deadline = models.DateField(null=True, blank=True)
+    assigned_at = models.DateTimeField(auto_now_add=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    # Store Backblaze file URL
+    b2_file_url = models.URLField(max_length=500, null=True, blank=True)
+    
+    class Meta:
+        ordering = ['-assigned_at']
+    
+    def __str__(self):
+        return f"{self.title} - {self.assigned_to.emp_name}"
+    
+    def get_file_url(self):
+        """Get the Backblaze B2 URL for the file"""
+        if self.project_file:
+            return self.project_file.url
+        return None
+    
+    def get_file_size_display(self):
+        """Display file size in human readable format"""
+        if not self.file_size:
+            return "Unknown"
+        
+        for unit in ['B', 'KB', 'MB', 'GB']:
+            if self.file_size < 1024.0:
+                return f"{self.file_size:.1f} {unit}"
+            self.file_size /= 1024.0
+        return f"{self.file_size:.1f} TB"

@@ -101,11 +101,19 @@ urlpatterns = [
 
 
 
-
-
-
-
+ path('hr/projects/',hr_project_list, name='hr_project_list'),
+    path('hr/projects/assign/',hr_assign_project, name='hr_assign_project'),
+    path('hr/projects/<int:project_id>/detail/',hr_project_detail_ajax, name='hr_project_detail_ajax'),
+    path('hr/projects/<int:project_id>/update-status/',hr_update_project_status, name='hr_update_project_status'),
     
+
+
+  # ==================== EMPLOYEE PROJECT URLs ====================
+    path('employee/projects/', employee_project_list, name='employee_project_list'),
+    path('employee/projects/<int:project_id>/submit/', employee_submit_project, name='employee_submit_project'),
+    path('employee/projects/<int:project_id>/detail/', employee_project_detail_ajax, name='employee_project_detail_ajax'),
+    # urls.py
+ path('test-dropbox/', test_dropbox_connection, name='test_dropbox'),
 
 ]
 

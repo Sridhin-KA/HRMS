@@ -163,4 +163,40 @@ PAYU_URL = "https://test.payu.in/_payment"
 
 
 
+DROPBOX_ACCESS_TOKEN = 'sl.u.AGZJOm5qr1DChfGf1Y-Yk1VgPXYnpgd94im4T5gcyTMcSjJ57KcHwVkb4PoRSZs3tkPMQCIeGSIcbAMU6qPQ-CQ84-DD53CdqqYa7qg4gfEH0IlvKOjA_S43UN0xqVSOqOPdv9CHwl1SEpwrtRVc5r9rRX1BXQZxM1Zc6eAjyszmeMY3ZOqfyfjqkypt9xG0SSsmPln7q1vEVrCYU55xdAHgNR8Q5gewtBmOOWggBfRFWhj_NtBQhjjxGsR09amO3Qz56wRqibFIwOROkYq9u0Eg8S2-TEV0VLEK91S1tMOq8Tp0A8IdK0WAlJs05DQ5-NQCJJ_GsOk6iW0QHc8VA0q7g49-AlCCtnNEKRkERB-uQE2qntPgIavusOVB3yq53ec-QadhfpsVTqSGe0f_eU9K_hsDmxs3qKej8qRwzmd5KlMe6DMFx11UBSltv2dW4JHKbRu3fpCPlKYtzRD3chWNjUR1eBNWeKGcnpHMUVj5ThjbEU5RppOQWOqNSlGogNVozbXIwtf3QtGfxtH2yz0VGo5542TpPMfy9_36mSyOvGbrT879ZD5gpd4yaselguZj-l2chkbMaHtSoE6pqj9TLWGch64VEX_Us_bBvvLvvhZQyL8VbTbvaW6U8OkeiQmOdVaGpLUZbZOh3jpskOQVIvGFWsWwYgEDh4V31fIFfvyKyBlfhRZSyBSEIauUoSmP4wTYhJIz1f96grOLSPx92ut3H9LNzzfAeCXWlfYyg_QtzDzfRjL7iaWcx6mlYUX3BYbdWXlRaMar0Tvu_5ZNQdLzET-cxzZci-QqNoCqq6OhshuM8CgUqzOjE-Q2W2qItgsDEFnM3rvyg1FKihDS5vnwqw7vOZF7WHwAeMcgUw6B7wVSDVHQMZujvqsHvuClbC7IqJCXfoLdc8YSGaFpUGc8oGQvYn11RzU4fTRvHWa3f0f0jGEismpofcLqBgz5lLEQ1S-9OD46Mm__iY9jpsef8uXQ-KZlPDwYt-_Kz6DO-96K5gn0EEKMl5dhdJ75eMBt-YiReMS03fLcvvlFdahux0QIj50UNDSvJahfUq_F2bV8p1CyI8frYIVnCCNJTU-2Zn8BogbiDCv7EYC4ejD7KsRk61C5khUqcZLZi0IJ9rJNg2CmgdFeO00vS7H5b4hloz6E_LgnlpW-MB75zrwsI1k_hob1qhoq6_f1zj1JLTD0UKXRwAIXa2G9TXN8HJ4GzE942YkzhsUhG2TuOMj8dE7RU94nf1d0C6hm0MPrSJITGkYAwWUZsFwjj1cgVOlp43TdA1T7l963mfuHkoapL3ugJAQAdO-5s6wIIESTtQLCFh_rMi13AtvgOUKpg4F7L5iim1H4rqRecg8YgbMhJ8ZIHd2DEf_HX58f7FDxI444hg6xMuFe6_IZrPhKgD6eqQkIuzcNvL3hM5ek'  # Replace with your actual token
 
+# Optional: App key and secret (for reference)
+DROPBOX_APP_KEY = '	xcq6jh7je8dj75w'  # From your Dropbox app
+DROPBOX_APP_SECRET = 've2u1ykpmz5kapv'  # From your Dropbox app
+DROPBOX_ROOT_PATH = '/HRMS-Project-File'  # Folder name in Dropbox
+
+print(f"Dropbox configured with root path: {DROPBOX_ROOT_PATH}")
+
+
+
+BACKBLAZE_KEY_ID = '005aea9a01144480000000002'  # Copy from Step 3
+BACKBLAZE_APPLICATION_KEY = 'K005ecz5CSL8t0qsTSGjk08LFRum+4w'  # Copy from Step 3
+BACKBLAZE_BUCKET_NAME = 'hrms-projects'  # Your bucket name from Step 2
+BACKBLAZE_REGION = 'us-west-000'  # Your region (us-west-000, us-east-005, or eu-central-003)
+BACKBLAZE_ENDPOINT = 'https://s3.us-west-000.backblazeb2.com'  # Change based on your region
+
+AWS_ACCESS_KEY_ID = BACKBLAZE_KEY_ID
+AWS_SECRET_ACCESS_KEY = BACKBLAZE_APPLICATION_KEY
+AWS_STORAGE_BUCKET_NAME = BACKBLAZE_BUCKET_NAME
+AWS_S3_ENDPOINT_URL = BACKBLAZE_ENDPOINT
+AWS_S3_REGION_NAME = 'us-west-000'  # Match your endpoint region
+AWS_S3_OBJECT_PARAMETERS = {
+    'CacheControl': 'max-age=86400',
+}
+AWS_DEFAULT_ACL = 'public-read'  # Make files publicly accessible
+AWS_QUERYSTRING_AUTH = False  # Don't add auth to URLs (for public files)
+
+# Use B2 for media files
+DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+STATICFILES_STORAGE = 'storages.backends.s3boto3.S3StaticStorage'
+
+# Media URL
+MEDIA_URL = f'https://{BACKBLAZE_BUCKET_NAME}.s3.{BACKBLAZE_REGION}.backblazeb2.com/'
+# Optional: Set maximum file size (10MB for free tier)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760

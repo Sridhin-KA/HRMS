@@ -213,20 +213,45 @@ body {
 <body>
 
 <!-- =================== SIDEBAR =================== -->
+<!-- Add this to your HR sidebar -->
 <aside class="sidebar">
-    <div class="brand"><i class="ri-building-4-line"></i> <span>HR Panel</span></div>
+    <div class="brand">
+        <h3><i class="ri-building-4-line"></i> HR Panel</h3>
+        <p>{{ hr.company_name }}</p>
+    </div>
     <nav class="nav-links">
-        <a href="{% url 'HR_page' %}" class="active"><i class="ri-dashboard-line"></i> Dashboard</a>
-        <a href="{% url 'employee_register' %}"><i class="ri-user-add-line"></i> Add Employee</a>
-        <a href="{% url 'employee_list' %}"><i class="ri-team-line"></i> Employee List</a>
-        <a href="{% url 'employee_attendance_list' %}"><i class="ri-time-line"></i> Attendance List</a>
-       
+        <a href="{% url 'HR_page' %}" class="active">
+            <i class="ri-dashboard-line"></i> Dashboard
+        </a>
+        <a href="{% url 'employee_register' %}">
+            <i class="ri-user-add-line"></i> Add Employee
+        </a>
+        <a href="{% url 'employee_list' %}">
+            <i class="ri-team-line"></i> Employee List
+        </a>
+        <a href="{% url 'employee_attendance_list' %}">
+            <i class="ri-time-line"></i> Attendance List
+        </a>
+        
+        <!-- NEW: Project Management Section -->
+        <a href="{% url 'hr_project_list' %}">
+            <i class="ri-projector-line"></i> All Projects
+        </a>
+        <a href="{% url 'hr_assign_project' %}">
+            <i class="ri-add-line"></i> Assign Project
+        </a>
+        
+        <a href="{% url 'hr_leave_requests' %}">
+            <i class="ri-mail-line"></i> Leave Requests
+        </a>
+        
         <form action="{% url 'logout' %}" method="POST">
             {% csrf_token %}
-            <button type="submit" class="logout-btn"><i class="ri-logout-box-r-line"></i> Logout</button>
+            <button type="submit" class="logout-btn">
+                <i class="ri-logout-box-r-line"></i> Logout
+            </button>
         </form>
     </nav>
-
 </aside>
 
 <!-- =================== MAIN CONTENT =================== -->

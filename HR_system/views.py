@@ -25,6 +25,8 @@ import hashlib
 from datetime import date
 from django.utils.safestring import mark_safe
 
+from .services.dropbox_storage import DropboxStorageService
+
 def payu_generate_hash(data):
     seq = (
         f"{data['key']}|{data['txnid']}|{data['amount']}|"
@@ -2123,3 +2125,343 @@ def generate_monthly_payroll(hr):
             next_pay_date=next_month_date,
             is_paid=False
         )
+
+
+
+# views.py - Add these views
+# views.py - Replace the project views with these corrected versions
+
+# ==================== PROJECT MANAGEMENT VIEWS ====================
+
+def hr_assign_project(request):
+    """HR: Assign project to employee"""
+    # Check HR session instead of @login_required
+    if 'hr_id' not in request.session:
+        messages.error(request, "Access denied. Please log in as HR.")
+        return redirect('login')
+    
+    try:
+        hr = HRRegister.objects.get(id=request.session['hr_id'])
+    except HRRegister.DoesNotExist:
+        messages.error(request, "HR profile not found")
+        return redirect('login')
+    
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        description = request.POST.get('description')
+        assigned_to_id = request.POST.get('assigned_to')
+        deadline = request.POST.get('deadline') or None
+        
+        try:
+            employee = Employee.objects.get(id=assigned_to_id, hr=hr)
+            project = Project.objects.create(
+                title=title,
+                description=description,
+                assigned_to=employee,
+                assigned_by=hr,
+                deadline=deadline,
+                status='pending'
+            )
+            messages.success(request, f'✅ Project "{title}" assigned to {employee.emp_name}')
+            return redirect('hr_project_list')
+        except Employee.DoesNotExist:
+            messages.error(request, "Employee not found")
+        except Exception as e:
+            messages.error(request, f"Error: {str(e)}")
+    
+    employees = Employee.objects.filter(hr=hr)
+    return render(request, 'hr_assign_project.html', {
+        'hr': hr, 
+        'employees': employees
+    })
+
+
+def hr_project_list(request):
+    """HR: View all projects"""
+    # Check HR session
+    if 'hr_id' not in request.session:
+        messages.error(request, "Access denied. Please log in as HR.")
+        return redirect('login')
+    
+    try:
+        hr = HRRegister.objects.get(id=request.session['hr_id'])
+    except HRRegister.DoesNotExist:
+        messages.error(request, "HR profile not found")
+        return redirect('login')
+    
+    projects = Project.objects.filter(assigned_by=hr).select_related('assigned_to')
+    
+    context = {
+        'hr': hr,
+        'projects': projects,
+        'total_projects': projects.count(),
+        'pending_projects': projects.filter(status='pending').count(),
+        'submitted_projects': projects.filter(status='submitted').count(),
+        'approved_projects': projects.filter(status='approved').count(),
+        'rejected_projects': projects.filter(status='rejected').count(),
+        'in_progress_projects': projects.filter(status='in_progress').count(),
+    }
+    return render(request, 'hr_project_list.html', context)
+
+
+def hr_project_detail_ajax(request, project_id):
+    """HR: Get project details via AJAX"""
+    # Check HR session
+    if 'hr_id' not in request.session:
+        return JsonResponse({'error': 'Access denied'}, status=403)
+    
+    try:
+        hr = HRRegister.objects.get(id=request.session['hr_id'])
+        project = get_object_or_404(Project, id=project_id, assigned_by=hr)
+        
+        status_badge = {
+            'pending': 'bg-warning text-dark',
+            'in_progress': 'bg-info',
+            'submitted': 'bg-primary',
+            'approved': 'bg-success',
+            'rejected': 'bg-danger'
+        }.get(project.status, 'bg-secondary')
+        
+        # Get the file URL - Check both b2_file_url and project_file
+        file_url = None
+        if project.b2_file_url:
+            file_url = project.b2_file_url
+        elif project.project_file:
+            try:
+                file_url = project.project_file.url
+            except:
+                file_url = None
+        
+        # Debug print
+        print(f"Project: {project.title}")
+        print(f"b2_file_url: {project.b2_file_url}")
+        print(f"project_file.url: {file_url if project.project_file else 'No file'}")
+        
+        return JsonResponse({
+            'id': project.id,
+            'title': project.title,
+            'description': project.description,
+            'employee_name': project.assigned_to.emp_name,
+            'employee_email': project.assigned_to.emp_email,
+            'status': project.status,
+            'status_display': project.get_status_display(),
+            'status_badge': status_badge,
+            'deadline': project.deadline.strftime('%d %b %Y') if project.deadline else None,
+            'submitted_at': project.submitted_at.strftime('%d %b %Y %H:%M') if project.submitted_at else None,
+            'submission_notes': project.submission_notes,
+            'file_url': file_url,
+            'file_name': project.file_name,
+            'file_size': project.get_file_size_display() if hasattr(project, 'get_file_size_display') else project.file_size,
+        })
+    except Exception as e:
+        print(f"Error in hr_project_detail_ajax: {e}")
+        return JsonResponse({'error': str(e)}, status=400)
+
+
+def hr_update_project_status(request, project_id):
+    """HR: Update project status"""
+    # Check HR session
+    if 'hr_id' not in request.session:
+        messages.error(request, "Access denied. Please log in as HR.")
+        return redirect('login')
+    
+    if request.method == 'POST':
+        try:
+            hr = HRRegister.objects.get(id=request.session['hr_id'])
+            project = get_object_or_404(Project, id=project_id, assigned_by=hr)
+            new_status = request.POST.get('status')
+            if new_status in dict(Project.STATUS_CHOICES):
+                project.status = new_status
+                project.save()
+                messages.success(request, f'Status updated to {project.get_status_display()}')
+            else:
+                messages.error(request, 'Invalid status')
+        except Exception as e:
+            messages.error(request, f'Error: {str(e)}')
+    return redirect('hr_project_list')
+
+
+# ==================== EMPLOYEE PROJECT VIEWS ====================
+
+def employee_project_list(request):
+    """Employee: View assigned projects"""
+    # Check Employee session
+    if 'emp_id' not in request.session:
+        messages.error(request, "Access denied. Please log in as Employee.")
+        return redirect('login')
+    
+    try:
+        employee = Employee.objects.get(id=request.session['emp_id'])
+    except Employee.DoesNotExist:
+        messages.error(request, "Employee not found")
+        return redirect('login')
+    
+    projects = Project.objects.filter(assigned_to=employee)
+    
+    context = {
+        'employee': employee,
+        'emp_id': employee.id,
+        'emp_profile': employee.emp_profile,
+        'projects': projects,
+        'total_projects': projects.count(),
+        'pending_projects': projects.filter(status__in=['pending', 'in_progress']).count(),
+        'in_progress_projects': projects.filter(status='in_progress').count(),
+        'submitted_projects': projects.filter(status='submitted').count(),
+        'approved_projects': projects.filter(status='approved').count(),
+        'rejected_projects': projects.filter(status='rejected').count(),
+    }
+    return render(request, 'employee_project_list.html', context)
+
+
+# views.py - Update your employee_submit_project view
+
+# views.py - Update employee_submit_project with better error handling
+
+def employee_submit_project(request, project_id):
+    """Employee: Submit project with file to Dropbox"""
+    if 'emp_id' not in request.session:
+        messages.error(request, "Access denied. Please log in as Employee.")
+        return redirect('login')
+    
+    try:
+        employee = Employee.objects.get(id=request.session['emp_id'])
+    except Employee.DoesNotExist:
+        messages.error(request, "Employee not found")
+        return redirect('login')
+    
+    project = get_object_or_404(Project, id=project_id, assigned_to=employee)
+    
+    if project.status not in ['pending', 'in_progress', 'rejected']:
+        messages.error(request, "This project cannot be submitted")
+        return redirect('employee_project_list')
+    
+    if request.method == 'POST':
+        project_file = request.FILES.get('project_file')
+        notes = request.POST.get('notes', '')
+        
+        if not project_file:
+            messages.error(request, "Please select a file")
+            return render(request, 'employee_submit_project.html', {
+                'employee': employee, 
+                'project': project
+            })
+        
+        if project_file.size > 10 * 1024 * 1024:
+            messages.error(request, "File must be less than 10MB")
+            return render(request, 'employee_submit_project.html', {
+                'employee': employee, 
+                'project': project
+            })
+        
+        try:
+            # Upload to Dropbox
+            dropbox_service = DropboxStorageService()
+            upload_result = dropbox_service.upload_project_file(
+                file=project_file,
+                project_id=project.id,
+                employee_id=employee.id
+            )
+            
+            # Save to model
+            project.file_name = upload_result['file_name']
+            project.file_size = upload_result['file_size']
+            project.b2_file_url = upload_result['file_url']  # Store Dropbox URL
+            project.submission_notes = notes
+            project.status = 'submitted'
+            project.submitted_at = timezone.now()
+            project.save()
+            
+            messages.success(request, f'✅ Project submitted successfully to Dropbox!')
+            return redirect('employee_project_list')
+            
+        except Exception as e:
+            error_msg = str(e)
+            if "insufficient_permissions" in error_msg.lower():
+                messages.error(request, "Dropbox permission error. Please contact HR to fix the app permissions.")
+            elif "auth" in error_msg.lower():
+                messages.error(request, "Dropbox authentication error. Please regenerate the access token.")
+            else:
+                messages.error(request, f'Upload failed: {error_msg}')
+            return render(request, 'employee_submit_project.html', {
+                'employee': employee, 
+                'project': project
+            })
+    
+    return render(request, 'employee_submit_project.html', {
+        'employee': employee, 
+        'project': project
+    })
+# views.py - Update this function
+
+def employee_project_detail_ajax(request, project_id):
+    """Employee: Get project details via AJAX"""
+    if 'emp_id' not in request.session:
+        return JsonResponse({'error': 'Access denied'}, status=403)
+    
+    try:
+        employee = Employee.objects.get(id=request.session['emp_id'])
+        project = get_object_or_404(Project, id=project_id, assigned_to=employee)
+        
+        status_badge = {
+            'pending': 'bg-warning text-dark',
+            'in_progress': 'bg-info',
+            'submitted': 'bg-primary',
+            'approved': 'bg-success',
+            'rejected': 'bg-danger'
+        }.get(project.status, 'bg-secondary')
+        
+        # Get Dropbox file URL (stored in b2_file_url field)
+        file_url = project.b2_file_url if project.b2_file_url else None
+        
+        return JsonResponse({
+            'id': project.id,
+            'title': project.title,
+            'description': project.description,
+            'status': project.status,
+            'status_display': project.get_status_display(),
+            'status_badge': status_badge,
+            'deadline': project.deadline.strftime('%d %b %Y') if project.deadline else None,
+            'submitted_at': project.submitted_at.strftime('%d %b %Y %H:%M') if project.submitted_at else None,
+            'submission_notes': project.submission_notes,
+            'file_url': file_url,
+            'file_name': project.file_name,
+        })
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
+
+def test_dropbox_connection(request):
+    """Simplified test for Dropbox connection"""
+    if 'hr_id' not in request.session:
+        return JsonResponse({'error': 'Not logged in'}, status=403)
+    
+    try:
+        from .services.dropbox_storage import DropboxStorageService
+        
+        dropbox_service = DropboxStorageService()
+        
+        # Test connection by getting account info
+        account = dropbox_service.client.users_get_current_account()
+        
+        # Try to create test folder
+        test_folder = f"{settings.DROPBOX_ROOT_PATH}/test_folder"
+        try:
+            dropbox_service.client.files_create_folder_v2(test_folder)
+            folder_created = True
+        except:
+            folder_created = False
+        
+        return JsonResponse({
+            'success': True,
+            'message': 'Dropbox connection successful!',
+            'account_email': account.email,
+            'account_name': account.name.display_name,
+            'app_folder': settings.DROPBOX_ROOT_PATH,
+            'test_folder_created': folder_created,
+            'permissions': 'All scopes enabled'
+        })
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': str(e),
+            'error_type': type(e).__name__
+        }, status=500)

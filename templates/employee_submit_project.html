@@ -1,0 +1,524 @@
+<!-- templates/employee_submit_project.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Project - {{ employee.emp_name }} | HRMS</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6fa; }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .sidebar .brand {
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar .brand .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #3b82f6;
+        }
+        
+        .sidebar .brand h3 {
+            font-size: 1.2rem;
+            margin: 5px 0 0 0;
+            color: white;
+        }
+        
+        .sidebar .brand p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+        
+        .sidebar .nav-links {
+            padding: 0 15px;
+        }
+        
+        .sidebar .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-links a:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-links a.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .sidebar .nav-links a i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+        
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #64748b;
+            padding: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 20px;
+        }
+        
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        .top-header {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .profile-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .profile-menu {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            min-width: 250px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .profile-menu.show {
+            display: block;
+        }
+        
+        .profile-menu a {
+            display: block;
+            padding: 10px 15px;
+            color: #334155;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        
+        .profile-menu a:hover {
+            background: #f1f5f9;
+        }
+        
+        /* Card Styles */
+        .card-custom {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card-header-custom {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 20px;
+            border: none;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+            outline: none;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #64748b;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: #475569;
+            transform: translateY(-2px);
+        }
+        
+        .project-info {
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .file-info {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .alert {
+            border-radius: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                left: -260px;
+            }
+            .sidebar.show {
+                left: 0;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+        
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="logo">HRM</div>
+        <h3>Employee Panel</h3>
+        <p>{{ employee.emp_name }}</p>
+    </div>
+
+    <nav class="nav-links">
+        <a href="{% url 'employee_home' %}">
+            <i class="ri-home-4-line"></i> Dashboard
+        </a>
+        <a href="{% url 'attendance_mark' %}">
+            <i class="ri-calendar-check-line"></i> Attendance
+        </a>
+        <a href="{% url 'late_early_reports' %}">
+            <i class="ri-time-line"></i> Late/Early Reports
+        </a>
+        <a href="{% url 'employee_project_list' %}" class="active">
+            <i class="ri-projector-line"></i> My Projects
+        </a>
+        <a href="{% url 'employee_payment_history' %}">
+            <i class="ri-money-pound-circle-line"></i> Payment History
+        </a>
+        <a href="{% url 'apply_leave' %}">
+            <i class="ri-edit-line"></i> Apply Leave
+        </a>
+        <a href="{% url 'leave_status' %}">
+            <i class="ri-task-line"></i> Leave Status
+        </a>
+        <a href="{% url 'reports_analytics' %}">
+            <i class="ri-bar-chart-2-line"></i> Reports
+        </a>
+    </nav>
+
+    <form action="{% url 'logout' %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">
+            <i class="ri-logout-box-r-line"></i> Logout
+        </button>
+    </form>
+
+    <div class="sidebar-footer">
+        <i class="ri-building-line"></i> &copy; HRMatrix
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="d-flex align-items-center gap-3">
+            <div class="menu-toggle" onclick="toggleSidebar()">
+                <i class="ri-menu-line"></i>
+            </div>
+            <h3 class="mb-0">Submit Project</h3>
+        </div>
+        <div class="position-relative">
+            {% if employee.emp_profile %}
+                <img src="{{ employee.emp_profile.url }}" class="profile-icon" onclick="toggleProfileMenu()">
+            {% else %}
+                <img src="https://via.placeholder.com/45" class="profile-icon" onclick="toggleProfileMenu()">
+            {% endif %}
+            <div class="profile-menu" id="profileMenu">
+                <div class="p-3 border-bottom">
+                    <strong>{{ employee.emp_name }}</strong><br>
+                    <small class="text-muted">{{ employee.emp_email }}</small>
+                </div>
+                <a href="{% url 'employee_profile' emp_id=employee.id %}">👤 My Profile</a>
+                <a href="{% url 'logout' %}">🚪 Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h4 class="mb-0"><i class="ri-upload-line"></i> Submit Your Work</h4>
+                    <p class="mb-0 mt-2 opacity-75">{{ project.title }}</p>
+                </div>
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                <i class="ri-information-line"></i> {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="project-info">
+                        <strong><i class="ri-file-copy-line"></i> Project Description:</strong>
+                        <p class="mt-2 mb-0">{{ project.description|linebreaks }}</p>
+                        {% if project.deadline %}
+                            <hr class="my-2">
+                            <strong><i class="ri-calendar-line"></i> Deadline:</strong>
+                            <span class="text-danger">{{ project.deadline|date:"l, d F Y" }}</span>
+                        {% endif %}
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data" id="submitForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label"><i class="ri-file-upload-line"></i> Upload Project File *</label>
+                            <input type="file" name="project_file" class="form-control" required 
+                                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" id="projectFile">
+                            <small class="text-muted">
+                                <i class="ri-information-line"></i> Allowed: PDF, DOC, DOCX, JPG, PNG | Max size: 10MB
+                            </small>
+                            <div id="fileInfo" class="file-info">
+                                <i class="ri-file-line"></i> <strong>Selected:</strong> <span id="fileName"></span>
+                                (<span id="fileSize"></span>)
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label"><i class="ri-chat-1-line"></i> Submission Notes (Optional)</label>
+                            <textarea name="notes" class="form-control" rows="4" 
+                                      placeholder="Add any notes, explanations, or comments about your submission..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-3 justify-content-end">
+                            <a href="{% url 'employee_project_list' %}" class="btn btn-secondary">
+                                <i class="ri-close-line"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="ri-cloud-upload-line"></i> Submit to Cloud
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Sidebar toggle for mobile
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('show');
+    }
+    
+    // Profile menu toggle
+    function toggleProfileMenu() {
+        document.getElementById('profileMenu').classList.toggle('show');
+    }
+    
+    // File validation and preview
+    document.getElementById('projectFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const fileInfo = document.getElementById('fileInfo');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (file) {
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            
+            // Format file size
+            let size = file.size;
+            let sizeText = '';
+            if (size < 1024) {
+                sizeText = size + ' B';
+            } else if (size < 1024 * 1024) {
+                sizeText = (size / 1024).toFixed(2) + ' KB';
+            } else {
+                sizeText = (size / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+            
+            fileName.textContent = file.name;
+            fileSize.textContent = sizeText;
+            fileInfo.style.display = 'block';
+            
+            // Check file size (10MB limit)
+            if (size > 10 * 1024 * 1024) {
+                alert('⚠️ File size exceeds 10MB limit! Please select a smaller file.');
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+                submitBtn.style.cursor = 'not-allowed';
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.style.cursor = 'pointer';
+            }
+            
+            // Check file type
+            const allowedExtensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            const allowedTypes = ['application/pdf', 'application/msword', 
+                                   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                   'image/jpeg', 'image/png'];
+            
+            if (!allowedExtensions.includes(fileExtension) && !allowedTypes.includes(file.type)) {
+                alert('⚠️ Invalid file type! Please upload PDF, DOC, DOCX, or image files only.');
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+                submitBtn.style.cursor = 'not-allowed';
+            }
+        } else {
+            fileInfo.style.display = 'none';
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+        }
+    });
+    
+    // Add loading effect on form submit
+    document.getElementById('submitForm').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submitBtn');
+        const file = document.getElementById('projectFile').files[0];
+        
+        if (file) {
+            submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Uploading...';
+            submitBtn.disabled = true;
+        }
+    });
+    
+    // Close profile menu when clicking outside
+    document.addEventListener('click', function(e) {
+        const menu = document.getElementById('profileMenu');
+        const icon = document.querySelector('.profile-icon');
+        if (menu && !menu.contains(e.target) && !icon?.contains(e.target)) {
+            menu.classList.remove('show');
+        }
+    });
+    
+    // Close sidebar on mobile when clicking outside
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.querySelector('.menu-toggle');
+        if (window.innerWidth < 768 && sidebar && toggleBtn && 
+            !sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
+            sidebar.classList.remove('show');
+        }
+    });
+</script>
+</body>
+</html>
